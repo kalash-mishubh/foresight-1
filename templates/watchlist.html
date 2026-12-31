@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Watchlist — Foresight{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Watchlist</h1>
+    <p class="page-sub">The stocks you're keeping an eye on.</p>
+  </div>
+</header>
+
+<section class="panel">
+  {% if tickers %}
+  <div class="ticker-grid">
+    {% for t in tickers %}
+      {% set meta = stocks[t] %}
+      {% set q = quotes[t] %}
+      <div class="ticker-card ticker-card-actionable" data-ticker="{{ t }}">
+        <div class="ticker-top">
+          <span class="ticker-symbol">{{ t }}</span>
+          <span class="badge {{ 'badge-up' if q.change_pct and q.change_pct >= 0 else 'badge-down' }}">
+            {{ '%+.2f'|format(q.change_pct) if q.change_pct is not none else '—' }}%
+          </span>
+        </div>
+        <div class="ticker-name">{{ meta.name }}</div>
+        <div class="ticker-price">{{ '₹' if '.NS' in t else '$' }}{{ '%.2f'|format(q.price) if q.price is not none else '—' }}</div>
+        <div class="ticker-actions">
+          <button class="btn btn-tiny watch-toggle is-watching" data-ticker="{{ t }}">★ Remove</button>
+          <a class="btn btn-tiny btn-outline" href="{{ url_for('dashboard') }}?ticker={{ t }}#ai-insights">AI insight</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Your watchlist is empty.</p>
+    <a class="btn btn-primary" href="{{ url_for('stocks_page') }}">Browse stocks</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

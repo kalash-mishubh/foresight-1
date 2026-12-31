@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Foresight{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="page-sub">Good to see you, {{ user['name'].split(' ')[0] }}. Here's what the market's doing.</p>
+  </div>
+</header>
+
+<section class="stat-row">
+{% set up = up_count %}
+{% set down = down_count %}
+  <div class="stat-card">
+    <div class="stat-label">Tracked stocks</div>
+    <div class="stat-value">{{ stocks|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Advancing today</div>
+    <div class="stat-value up">{{ up }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Declining today</div>
+    <div class="stat-value down">{{ down }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">AI model</div>
+    <div class="stat-value small">Trend + Momentum Regression</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Market trends</h2>
+    <a class="link" href="{{ url_for('market') }}">Full market overview →</a>
+  </div>
+  <div class="ticker-grid">
+    {% for t, meta in stocks.items() %}
+      {% set q = quotes[t] %}
+      <div class="ticker-card" data-ticker="{{ t }}">
+        <div class="ticker-top">
+          <span class="ticker-symbol">{{ t }}</span>
+          <span class="badge {{ 'badge-up' if q.change_pct and q.change_pct >= 0 else 'badge-down' }}">
+            {{ '%+.2f'|format(q.change_pct) if q.change_pct is not none else '—' }}%
+          </span>
+        </div>
+        <div class="ticker-name">{{ meta.name }}</div>
+        <div class="ticker-price">{{ '₹' if '.NS' in t else '$' }}{{ '%.2f'|format(q.price) if q.price is not none else '—' }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel ai-panel" id="ai-insights">
+  <div class="panel-head">
+    <h2><span class="ai-dot"></span> AI Insights</h2>
+    <span class="panel-note">Regression-based forecast, refreshed on demand</span>
+  </div>
+
+  <div class="ai-controls">
+    <label class="control">
+      <span>Stock</span>
+      <select id="ai-ticker">
+        {% for t, meta in stocks.items() %}
+          <option value="{{ t }}">{{ meta.name }} ({{ t }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="control">
+      <span>Horizon</span>
+      <select id="ai-horizon">
+        <option value="2d">2 days</option>
+        <option value="1w">1 week</option>
+        <option value="1m">1 month</option>
+        <option value="2m" selected>2 months</option>
+        <option value="6m">6 months</option>
+        <option value="1y">1 year</option>
+      </select>
+    </label>
+    <label class="control control-custom">
+      <span>Or custom days</span>
+      <input type="number" id="ai-custom-days" min="1" max="365" placeholder="e.g. 45">
+    </label>
+    <button class="btn btn-primary" id="ai-run">Predict</button>
+  </div>
+
+  <div class="ai-results" id="ai-results">
+    <div class="ai-empty">Choose a stock and horizon, then hit Predict to generate an AI forecast.</div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="ai-chart" height="90"></canvas>
+  </div>
+</section>
+
+<script>
+  window.FORESIGHT_STOCKS = {{ stocks|tojson }};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Stock List — Foresight{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Stock List</h1>
+    <p class="page-sub">Add any stock to your watchlist, or buy straight into your portfolio.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="ticker-grid">
+    {% for t, meta in stocks.items() %}
+      {% set q = quotes[t] %}
+      <div class="ticker-card ticker-card-actionable" data-ticker="{{ t }}">
+        <div class="ticker-top">
+          <span class="ticker-symbol">{{ t }}</span>
+          <span class="badge {{ 'badge-up' if q.change_pct and q.change_pct >= 0 else 'badge-down' }}">
+            {{ '%+.2f'|format(q.change_pct) if q.change_pct is not none else '—' }}%
+          </span>
+        </div>
+        <div class="ticker-name">{{ meta.name }}</div>
+        <div class="ticker-price">{{ '₹' if '.NS' in t else '$' }}{{ '%.2f'|format(q.price) if q.price is not none else '—' }}</div>
+        <div class="ticker-actions">
+          <button class="btn btn-tiny watch-toggle {{ 'is-watching' if t in watched else '' }}" data-ticker="{{ t }}">
+            {{ '★ On watchlist' if t in watched else '☆ Add to watchlist' }}
+          </button>
+          <button class="btn btn-tiny btn-outline buy-open" data-ticker="{{ t }}" data-price="{{ q.price or 0 }}">Buy</button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="modal-backdrop" id="buy-modal-backdrop">
+  <div class="modal">
+    <h3>Buy <span id="buy-modal-ticker"></span></h3>
+    <p class="modal-price">Current price: <span id="buy-modal-price"></span></p>
+    <label class="control">
+      <span>Quantity</span>
+      <input type="number" id="buy-quantity" min="1" value="1">
+    </label>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="buy-cancel">Cancel</button>
+      <button class="btn btn-primary" id="buy-confirm">Confirm purchase</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

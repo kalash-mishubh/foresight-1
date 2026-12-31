@@ -1,0 +1,21 @@
+{% extends "auth_base.html" %}
+{% block title %}Foresight — Predict Tomorrow, Today{% endblock %}
+{% block bodyclass %}auth-page landing-page{% endblock %}
+{% block content %}
+<div class="landing-wrap">
+  <div class="landing-glow"></div>
+  <div class="landing-inner">
+    <div class="landing-mark">◆</div>
+    <h1 class="landing-title">FORESIGHT</h1>
+    <p class="landing-tagline">Predict tomorrow, today.</p>
+    <p class="landing-sub">AI-driven trend forecasts for a curated set of global &amp; Indian equities — HDFC Bank, TCS, Apple, ICICI, and more.</p>
+    <div class="landing-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-primary">Log in</a>
+      <a href="{{ url_for('signup') }}" class="btn btn-ghost">Create account</a>
+    </div>
+    <div class="landing-ticker">
+      <span>HDFCBANK.NS</span><span>ICICIBANK.NS</span><span>TCS.NS</span><span>AAPL</span><span>SBIN.NS</span><span>TATASTEEL.NS</span><span>IRCTC.NS</span><span>AXISBANK.NS</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

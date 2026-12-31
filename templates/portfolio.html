@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Portfolio — Foresight{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Portfolio</h1>
+    <p class="page-sub">Your simulated holdings, valued at live market prices.</p>
+  </div>
+</header>
+
+<section class="stat-row">
+  <div class="stat-card">
+    <div class="stat-label">Total value</div>
+    <div class="stat-value">₹{{ '%.2f'|format(total_value) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total invested</div>
+    <div class="stat-value">₹{{ '%.2f'|format(total_invested) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Overall P&amp;L</div>
+    <div class="stat-value {{ 'up' if total_pnl >= 0 else 'down' }}">₹{{ '%.2f'|format(total_pnl) }}</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Holdings</h2>
+    <a class="link" href="{{ url_for('stocks_page') }}">Buy more stock →</a>
+  </div>
+  {% if holdings %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Stock</th><th>Qty</th><th>Buy price</th><th>Current price</th><th>Value</th><th>P&amp;L</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in holdings %}
+      <tr>
+        <td class="cell-strong">{{ h.name }}<div class="cell-sub">{{ h.ticker }}</div></td>
+        <td class="cell-mono">{{ h.quantity }}</td>
+        <td class="cell-mono">₹{{ '%.2f'|format(h.buy_price) }}</td>
+        <td class="cell-mono">₹{{ '%.2f'|format(h.current_price) }}</td>
+        <td class="cell-mono">₹{{ '%.2f'|format(h.value) }}</td>
+        <td class="cell-mono {{ 'up' if h.pnl >= 0 else 'down' }}">₹{{ '%.2f'|format(h.pnl) }} ({{ '%+.2f'|format(h.pnl_pct) }}%)</td>
+        <td><button class="btn btn-tiny btn-outline sell-btn" data-id="{{ h.id }}">Sell</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <p>You don't own any stocks yet.</p>
+    <a class="btn btn-primary" href="{{ url_for('stocks_page') }}">Buy your first stock</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

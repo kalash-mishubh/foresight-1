@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Foresight{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">◆</span>
+      <span class="brand-name">Foresight</span>
+    </div>
+    <nav class="side-nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}">
+        <span class="nav-ico">⌂</span> Dashboard
+      </a>
+      <a href="{{ url_for('market') }}" class="{{ 'active' if request.endpoint=='market' }}">
+        <span class="nav-ico">⌁</span> Market Overview
+      </a>
+      <a href="{{ url_for('stocks_page') }}" class="{{ 'active' if request.endpoint=='stocks_page' }}">
+        <span class="nav-ico">≡</span> Stock List
+      </a>
+      <a href="{{ url_for('watchlist_page') }}" class="{{ 'active' if request.endpoint=='watchlist_page' }}">
+        <span class="nav-ico">★</span> Watchlist
+      </a>
+      <a href="{{ url_for('portfolio_page') }}" class="{{ 'active' if request.endpoint=='portfolio_page' }}">
+        <span class="nav-ico">◈</span> Portfolio
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar">{{ user['name'][0]|upper }}</div>
+        <div class="user-meta">
+          <div class="user-name">{{ user['name'] }}</div>
+          <div class="user-sub">Signed in</div>
+        </div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="logout-btn">Log out</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

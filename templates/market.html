@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Market Overview — Foresight{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Market Overview</h1>
+    <p class="page-sub">Live snapshot of every stock Foresight tracks.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Stock</th>
+        <th>Ticker</th>
+        <th>Sector</th>
+        <th>Price</th>
+        <th>Prev. close</th>
+        <th>Change</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t, meta in stocks.items() %}
+        {% set q = quotes[t] %}
+        <tr>
+          <td class="cell-strong">{{ meta.name }}</td>
+          <td class="cell-mono">{{ t }}</td>
+          <td>{{ meta.sector }}</td>
+          <td class="cell-mono">{{ '₹' if '.NS' in t else '$' }}{{ '%.2f'|format(q.price) if q.price is not none else '—' }}</td>
+          <td class="cell-mono muted">{{ '₹' if '.NS' in t else '$' }}{{ '%.2f'|format(q.prev_close) if q.prev_close is not none else '—' }}</td>
+          <td>
+            <span class="badge {{ 'badge-up' if q.change_pct and q.change_pct >= 0 else 'badge-down' }}">
+              {{ '%+.2f'|format(q.change_pct) if q.change_pct is not none else '—' }}%
+            </span>
+          </td>
+          <td><a class="link" href="{{ url_for('dashboard') }}?ticker={{ t }}#ai-insights">AI insight →</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
