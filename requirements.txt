@@ -1,0 +1,9 @@
+Flask==3.0.3
+yfinance
+numpy
+werkzeug==3.0.3
+gunicorn==22.0.0
+curl_cffi
+
+
+
